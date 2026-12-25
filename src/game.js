@@ -112,13 +112,17 @@ addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.prevent
 const away = () => { held.clear(); if (inPlay() || mode === 'load') pause('Paused while you were away.'); if (tuner) stopTune(); };
 addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); sound.sleep(); } else { last = 0; if (sound.ctx) sound.wake(); } });
 let lost = false; $('#cv').addEventListener('contextlost', e => { e.preventDefault(); lost = true; away(); }); $('#cv').addEventListener('contextrestored', () => { lost = false; view.back = null; view.vig = null; view.spr = {}; });
-addEventListener('resize', () => view.resize()); addEventListener('orientationchange', () => { if (mode === 'play') pause('Paused while you turned the screen.'); });
+addEventListener('resize', () => { view.resize(); tip(); }); addEventListener('orientationchange', () => { if (mode === 'play') pause('Paused while you turned the screen.'); });
 
 // ---- full screen
 const fs = () => document.fullscreenElement || document.webkitFullscreenElement, canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
 function fullText() { for (const q of ['#full', '#pfull']) { show(q, !!canFull); $(q).textContent = fs() ? 'Leave full screen' : 'Full screen'; } }
 function full() { const d = document.documentElement, p = fs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p?.then?.(() => { if (fs()) screen.orientation?.lock?.('landscape').catch(() => {}); }).catch?.(() => {}); }
 for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => { fullText(); if (!fs() && mode === 'play') pause('Paused, because full screen closed.'); });
+
+// ---- the "turn your phone" tip: on the song list, upright phones only, gone for good once closed or once the phone has been turned
+const coarse = matchMedia('(pointer:coarse)').matches; function tip(done) { const up = innerHeight > innerWidth; if (!data.turned && (done || (coarse && !up))) { data.turned = true; save(data); } show('#turn', coarse && up && innerWidth < 600 && !data.turned); }
+$('#turnx').addEventListener('click', () => tip(true));
 
 // ---- menus
 const icon = (id, size) => { const o = document.createElement('canvas'); o.width = o.height = size * 2; const c = o.getContext('2d'); c.scale(size * 1.6, size * 1.6); c.translate(.625, .7); DRAW[id](c, .5, 1, 0); return o; };
@@ -140,7 +144,7 @@ function tapTune(stamp) { const c = sound.ctx; if (!c) return; const lag = Math.
 function stopTune() { tuner = null; show('#tuner', false); const v = data.set; sound.sfx?.disconnect(); if (sound.ctx) { sound.sfx = sound.ctx.createGain(); sound.sfx.connect(sound.master); sound.set(v, true); } settings(); if (mode === 'home') sound.menu(); } on('#tstop', stopTune);
 
 addEventListener('pointerup', () => { if (mode === 'home' && !tuner) { sound.wake(); if (!sound.song && !sound.want) sound.menu(); } }, { passive: true });
-fullText(); card(); requestAnimationFrame(frame);
+fullText(); card(); tip(); requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
 // For the tests: play written presses through the real page, and look at the state.
 window.__game = { data, sound, view, get s() { return s; }, get L() { return L; }, get mode() { return mode; }, get prac() { return prac; }, get flags() { return flags; }, get clock() { return clock; }, begin, launch, pause, resume, home, mark, script(e) { script = e; si = 0; }, skip(sec) { const n = Math.round(sec / spt()); for (let i = 0; i < n && mode === 'play'; i++) tick(); }, trial(ev) { const L0 = L, go = (st, e) => { let i = 0; const at = []; while (!st.dead && !st.done) { while (i < e.length && e[i][0] <= st.t) { e[i][1] ? press(st) : release(st); i++; } step(L0, st); s = st; if (at && !st.dead && !st.done && st.t - lastMark > 7 * TPB && calmSpot()) { at.push(copy(st)); lastMark = st.t; } } return at; }; lastMark = 0; const at = go(start(L), ev), bad = []; for (const m of at) { const q = copy(m); q.fresh = false; go(q, ev.filter(e => e[0] >= m.t)); if (!q.done) bad.push(m.t); } home(); return [at.length, bad]; }, shoot(sec) { mode = 'play'; const n = Math.round(sec / spt()); while (s.t < n && mode === 'play') { tick(); if (n - s.t < 480 && s.t % 12 === 0) paint(s.t, 12 * spt()); } if (mode === 'play') mode = 'pause'; }, frame(dt = .016) { paint(s.t, dt); }, spt: () => spt() };

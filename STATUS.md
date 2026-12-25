@@ -8,7 +8,7 @@
 
 **Checked**
 - 18 rules tests. The automatic player finishes every song, and again with all three roses. The same presses give the same run at 20, 47, 60, 90 and 144 pictures a second.
-- Real page, muted: 20 checks at 390x844 touch, 20 at 812x375 touch, 21 at 1366x768 keyboard. They cover jumping, dying, pausing, leaving the window, practice, all six songs, saving, a broken save and playing with the server off. Touch was simulated.
+- Real page, muted: 25 checks at 390x844 touch, 20 at 812x375 touch, 21 at 1366x768 keyboard. They cover jumping, dying, pausing, leaving the window, practice, all six songs, saving, a broken save and playing with the server off. Touch was simulated.
 - Timing: the picture stayed within 6 ms of the sound card's clock. A hit restarts the song in about half a second.
 - Every press on foot has at least 40 ms of room each way. All 145 flags that practice places by itself can be carried on from.
 - Music, measured and not listened to: about -15 LUFS. A note was found on 94% or more of presses in each song but one; 84% in The Last Encore.
@@ -27,7 +27,7 @@
 
 **Known limits**
 - People are worse than the automatic player: it knows what is coming. Real difficulty is a guess.
-- On a phone held upright you see less of what is ahead. Sideways is better.
+- On a phone held upright you see less of what is ahead: about 0.95 seconds in the two easiest songs, down to 0.79 in The Last Encore. Sideways is better, and the song list says so once. Tock is 33 to 40 pixels wide upright, and about half that in the small-step sections.
 - Not tested: a real phone, Safari, wireless headphones, a second monitor, the sound by ear.
 - On this PC under full load the picture sometimes hitched. After a hitch longer than a second the game pauses.
 

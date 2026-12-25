@@ -14,6 +14,9 @@ export const HALL = {
   encore: { wall: '#250509', deep: '#080102', cloth: '#94101c', set: '#120203', floor: '#5a1a12', box: '#380a10', edge: '#ffe08a', glow: '#ff3b2b', kind: 'organ' },
 };
 
+// Upright phones: Tock stands near the left edge, and the view shows at least .95 seconds ahead, or 10.26 blocks in the fast songs.
+const TALLX = .13, upright = L => Math.min(10.26, .95 * L.secs[0].speed * L.bpm / 60);
+
 export class View {
   constructor(canvas) { this.cv = canvas; this.c = canvas.getContext('2d', { alpha: false }); this.parts = []; this.trail = []; this.cam = null; this.shake = 0; this.zoom = 0; this.calm = false; this.spr = {}; this.q = 1; this.slow = 0; this.resize(); }
   resize() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(w, h)) * this.q; this.w = Math.round(w * r); this.h = Math.round(h * r); this.r = r; if (this.cv.width !== this.w || this.cv.height !== this.h) { this.cv.width = this.w; this.cv.height = this.h; } this.tall = h > w; this.back = null; this.spr = {}; }
@@ -50,17 +53,17 @@ export class View {
   draw(L, s, tf, dt, o) {
     const c = this.c, H = this.H, sec = L.secs[s.sec], beat = tf / TPB, bf = ((beat % 1) + 1) % 1, pulse = Math.max(0, 1 - bf * 2.2) ** 2 * (this.calm ? .25 : 1), x = s.dead ? s.x : xAt(L, Math.max(0, tf)); this.beat = beat;
     // Camera
-    const next = L.secs[s.sec + 1], near = next && next.t0 - tf < TPB * 1.2 ? next : null, ceil = Math.max(sec.ceil, near ? near.ceil : 0), side = this.tall ? 13.5 : 0;
+    const next = L.secs[s.sec + 1], near = next && next.t0 - tf < TPB * 1.2 ? next : null, ceil = Math.max(sec.ceil, near ? near.ceil : 0), side = this.tall ? upright(L) / (1 - TALLX) : 0;
     const want = Math.max(this.tall ? side * this.h / this.w : 11, ceil ? ceil + 2.6 : 0, this.w / this.h > 2.1 && !ceil ? 10 : 0, 19 * this.h / this.w * (this.tall ? 0 : 1)); if (!this.cam) { this.zoom = want; } this.zoom += (want - this.zoom) * Math.min(1, dt * 3.2);
-    this.u = this.h / this.zoom; this.unitMax = this.h / 10; this.px = this.tall ? .24 : .3; this.camx = x; if (s.dead) this.camx = this.lastx ?? x; this.lastx = this.camx;
-    const vis = this.zoom, low = this.tall ? vis * .4 : 2.4; let cy; if (ceil) cy = ceil / 2 - vis / 2; else { const base = this.stand ?? 0; if (s.ground) this.stand = s.y - HALF; cy = Math.max(0, (this.stand ?? 0) - 1) * .85 - low; const top = s.y + 1.7 - (cy + vis); if (top > 0) cy += top; void base; }
+    this.u = this.h / this.zoom; this.unitMax = this.h / 10; this.px = this.tall ? TALLX : .3; this.camx = x; if (s.dead) this.camx = this.lastx ?? x; this.lastx = this.camx;
+    const vis = this.zoom, low = this.tall ? vis * .33 : 2.4; let cy; if (ceil) cy = ceil / 2 - vis / 2; else { const base = this.stand ?? 0; if (s.ground) this.stand = s.y - HALF; cy = Math.max(0, (this.stand ?? 0) - 1) * .85 - low; const top = s.y + 1.7 - (cy + vis); if (top > 0) cy += top; void base; }
     if (!this.cam) { this.cam = true; this.stand = s.ground ? s.y - HALF : 0; this.cy = cy; } this.cy += (cy - this.cy) * Math.min(1, dt * 5.5); this.camy = this.cy;
     if (this.shake > .01 && !this.calm && o.shake) { this.camx += (Math.random() - .5) * this.shake * .5; this.camy += (Math.random() - .5) * this.shake * .5; } this.shake *= Math.exp(-dt * 9);
     // Hall
     const B = this.backdrop(), W = this.w, h = this.h; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(B.wall, 0, 0, W, h);
     const tile = (img, k, y, hh, a) => { const w = img.width * hh / img.height, off = -(((this.camx * this.u * k) % w) + w) % w; c.globalAlpha = a; for (let p = off; p < W; p += w) c.drawImage(img, p, y, w + 1, hh); c.globalAlpha = 1; };
     tile(B.cloth, .06, 0, h, 1); const g = this.Y(0); c.globalAlpha = .5 + pulse * .28; c.globalCompositeOperation = 'lighter'; const gs = h * 1.5; c.drawImage(B.glow, W * .5 - gs * .75, Math.min(h, g) - gs * .55, gs * 1.5, gs); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-    const sh = Math.min(h * .55, W * .8); tile(B.set, .22, Math.min(g, h) - sh + 2, sh, .92);
+    const sh = Math.min(h * .55, W * (this.tall ? 1.25 : .8)); tile(B.set, .22, Math.min(g, h) - sh + 2, sh, .92);
     c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const bx = W * (.2 + i * .32), a = Math.sin(beat * .39 + i * 2.1) * .28; c.save(); c.translate(bx, -h * .04); c.rotate(a); c.globalAlpha = .055 + pulse * .045; c.drawImage(B.beam, -h * .32, 0, h * .64, h * 1.12); c.restore(); } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     const x0 = this.camx - this.px * W / this.u - 1.5, x1 = this.camx + (1 - this.px) * W / this.u + 1.5;
     for (const m of L.marks) if (m[0] < x1 && m[1] > x0) { c.fillStyle = '#0000002e'; c.fillRect(this.X(m[0]), this.Y(m[2]), (m[1] - m[0]) * this.u, m[2] * this.u); }
@@ -74,8 +77,18 @@ export class View {
     if (o.flags) for (const f of o.flags) { const p = this.sprite('flag', 1, 1.6, c => { c.strokeStyle = '#fff1d6'; c.lineWidth = .07; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.25, .75); c.lineTo(-.25, -.7); c.stroke(); c.fillStyle = '#5fd38a'; c.beginPath(); c.moveTo(-.22, -.7); c.lineTo(.42, -.45); c.lineTo(-.22, -.15); c.fill(); }); this.put(p, f.x, f.y + f.g * .4, .9, 0, f.g); }
     if (o.words) for (const w of o.words) this.words(w, H);
     this.trailDraw(s, x, dt, o, L); this.partsDraw(dt); if (!s.dead) this.player(s, sec, x, tf, dt, o, bf);
+    if (this.tall) this.crowd(B, H, tile, pulse);
     // Edge of the house lights
     const v = this.vig ||= (() => { const q = document.createElement('canvas'); q.width = q.height = 256; const k = q.getContext('2d'), gr = k.createRadialGradient(128, 128, 90, 128, 128, 182); gr.addColorStop(0, '#0000'); gr.addColorStop(1, '#000000a6'); k.fillStyle = gr; k.fillRect(0, 0, 256, 256); return q; })(); c.drawImage(v, 0, 0, W, h);
+  }
+
+  // On an upright screen the space under the stage holds the audience
+  crowd(B, H, tile, pulse) {
+    const c = this.c, y = this.Y(0) + this.u * 2.7 - pulse * this.u * .1; if (y > this.h) return; const hh = this.h * .3;
+    B.crowd ||= (() => { const o = document.createElement('canvas'), w = o.width = 1200, h = o.height = 500, k = o.getContext('2d'); let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (const [y0, r, n, d] of [[60, 30, 15, .55], [165, 40, 12, .75], [295, 54, 8, .92]]) for (let i = 0; i < n; i++) { const x0 = (i + .5 + (R() - .5) * .3) * w / n, y1 = y0 + R() * 22, bow = R() < .22, hat = !bow && R() < .18; for (const x of [x0 - w, x0, x0 + w]) { k.beginPath(); k.arc(x, y1, r, 0, TAU); k.fillStyle = blend(H.wall, H.deep, d); k.fill(); k.strokeStyle = H.edge; k.globalAlpha = .34; k.lineWidth = 3; k.beginPath(); k.arc(x, y1, r - 1.5, Math.PI * 1.15, Math.PI * 1.85); k.stroke(); k.globalAlpha = 1; k.beginPath(); k.roundRect(x - r * 1.75, y1 + r * .95, r * 3.5, h, r * .9); k.fill(); if (hat) { k.fillRect(x - r * .75, y1 - r * 1.75, r * 1.5, r * 1.2); k.fillRect(x - r * 1.2, y1 - r * .8, r * 2.4, r * .2); } if (bow) { k.beginPath(); k.arc(x, y1 - r * 1.05, r * .42, 0, TAU); k.fill(); } } }
+      return o; })();
+    tile(B.crowd, .1, y, hh, 1); if (y + hh < this.h) { c.fillStyle = blend(H.wall, H.deep, .92); c.fillRect(0, y + hh - 1, this.w, this.h - y - hh + 1); }
   }
 
   block(b, x0, x1, H, pulse) {
