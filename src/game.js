@@ -39,6 +39,7 @@ function launch() {                                                       // fro
 }
 function die() {
   sound.stop(.02); sound.fx('dead'); view.burst(s, data.look); if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) try { navigator.vibrate(30); } catch { /* not allowed */ }
+  if (prac && flags.length) { const f = flags.at(-1); f.bad = s.t - f.state.t < 1.5 * TPB ? (f.bad || 0) + 1 : 0; if (f.bad >= 3 && flags.length > 1) { flags.pop(); say('Moved back one flag', 900); } }   // a flag in a hopeless spot
   deadFor = 0; const p = pctOf(s), k = prac ? 'prac' : 'best', old = data[k][L.id] || 0; if (p > old) { data[k][L.id] = p; if (!prac && p >= 10) { say(`New best ${p}%`, 900); sound.fx('best'); } } mode = 'dead'; save(data);
 }
 function win() {
@@ -83,10 +84,10 @@ function frame(ms) {
 }
 function paint(tf, dt, f = 0) { const grounded = s.ground || s.dead; view.draw(L, s, tf, dt, { look: data.look, shake: data.set.shake, y: grounded ? s.y : s.y + (s.y - prevY) * f, flags: prac ? flags : null, words, had: data.roses[L.id] || 0, still: mode === 'pause' || mode === 'count' }); }
 
-// Behind the menu: the automatic run of the song on the card, silent
+// Behind the menu: the star strolls up to the first jump of the chosen song and waits there
 function idleShow(dt) {
   const i = pick; if (!idle || idle.i !== i) { L = stage(i); idle = { i, L, s: start(L), t: (L.taps[0].b - 2.5) * TPB, end: (L.taps[0].b - .3) * TPB }; view.begin(L); s = idle.s; words = []; flags = []; }
-  s = idle.s; view.calm = data.set.calm; idle.t = Math.min(idle.t + dt / spt() * .8, idle.end); while (s.t < idle.t && !s.dead) step(L, s);   // strolls up to the first jump and waits there prevY = s.y; paint(idle.t, dt);
+  s = idle.s; view.calm = data.set.calm; idle.t = Math.min(idle.t + dt / spt() * .8, idle.end); while (s.t < idle.t && !s.dead) step(L, s); prevY = s.y; paint(idle.t, dt);
 }
 
 // ---- input
@@ -142,4 +143,4 @@ addEventListener('pointerup', () => { if (mode === 'home' && !tuner) { sound.wak
 fullText(); card(); requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
 // For the tests: play written presses through the real page, and look at the state.
-window.__game = { data, sound, view, get s() { return s; }, get L() { return L; }, get mode() { return mode; }, get prac() { return prac; }, get flags() { return flags; }, get clock() { return clock; }, begin, launch, pause, resume, home, mark, script(e) { script = e; si = 0; }, skip(sec) { const n = Math.round(sec / spt()); for (let i = 0; i < n && mode === 'play'; i++) tick(); }, shoot(sec) { mode = 'play'; const n = Math.round(sec / spt()); while (s.t < n && mode === 'play') { tick(); if (n - s.t < 480 && s.t % 12 === 0) paint(s.t, 12 * spt()); } if (mode === 'play') mode = 'pause'; }, frame(dt = .016) { paint(s.t, dt); }, spt: () => spt() };
+window.__game = { data, sound, view, get s() { return s; }, get L() { return L; }, get mode() { return mode; }, get prac() { return prac; }, get flags() { return flags; }, get clock() { return clock; }, begin, launch, pause, resume, home, mark, script(e) { script = e; si = 0; }, skip(sec) { const n = Math.round(sec / spt()); for (let i = 0; i < n && mode === 'play'; i++) tick(); }, trial(ev) { const L0 = L, go = (st, e) => { let i = 0; const at = []; while (!st.dead && !st.done) { while (i < e.length && e[i][0] <= st.t) { e[i][1] ? press(st) : release(st); i++; } step(L0, st); s = st; if (at && !st.dead && !st.done && st.t - lastMark > 7 * TPB && calmSpot()) { at.push(copy(st)); lastMark = st.t; } } return at; }; lastMark = 0; const at = go(start(L), ev), bad = []; for (const m of at) { const q = copy(m); q.fresh = false; go(q, ev.filter(e => e[0] >= m.t)); if (!q.done) bad.push(m.t); } home(); return [at.length, bad]; }, shoot(sec) { mode = 'play'; const n = Math.round(sec / spt()); while (s.t < n && mode === 'play') { tick(); if (n - s.t < 480 && s.t % 12 === 0) paint(s.t, 12 * spt()); } if (mode === 'play') mode = 'pause'; }, frame(dt = .016) { paint(s.t, dt); }, spt: () => spt() };
