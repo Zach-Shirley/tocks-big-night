@@ -11,7 +11,7 @@
 - Real page, muted: 20 checks at 390x844 touch, 20 at 812x375 touch, 21 at 1366x768 keyboard. They cover jumping, dying, pausing, leaving the window, practice, all six songs, saving, a broken save and playing with the server off. Touch was simulated.
 - Timing: the picture stayed within 6 ms of the sound card's clock. A hit restarts the song in about half a second.
 - Every press on foot has at least 40 ms of room each way. All 145 flags that practice places by itself can be carried on from.
-- Music, measured and not listened to: about -15 LUFS. A note was found on 92% or more of presses in each song but one; 84% in The Last Encore.
+- Music, measured and not listened to: about -15 LUFS. A note was found on 94% or more of presses in each song but one; 84% in The Last Encore.
 - Sound effects reach the output, and mute silences everything.
 
 **How often the automatic player clears each song from the start** (200 tries, timing off by about 25 / 35 ms)
@@ -33,4 +33,4 @@
 
 **Needs a person:** does the music sound good, does the jump feel right, and are the songs the right difficulty?
 
-**Original:** name, characters, art, music and stages were made here. "From the Top" and "Tempo Hop" were dropped as names because other rhythm games use them. "Tock's Big Night" itself was not searched. The shared idea with Geometry Dash is the genre: run by yourself, one button, one hit, back to the start.
+**Original:** name, characters, art, music and stages were made here. "From the Top" and "Tempo Hop" were dropped as names because other rhythm games use them. One web search found no game called Tock's Big Night, though a board game and a small itch.io game are called Tock. The shared idea with Geometry Dash is the genre: run by yourself, one button, one hit, back to the start.
