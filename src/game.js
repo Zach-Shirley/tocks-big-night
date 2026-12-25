@@ -3,7 +3,7 @@ import { LEVELS } from './levels.js'; import { build } from './build.js'; import
 import { Sound } from './audio.js'; import { View } from './view.js'; import { load, save, CAST, roseCount, takeCount } from './store.js'; import { DRAW } from './cast.js';
 const $ = q => document.querySelector(q), data = load(), sound = new Sound(data.set), view = new View($('#cv'));
 if (data.set.calm === null) data.set.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let pick = Math.min(LEVELS.length - 1, Math.max(0, LEVELS.findIndex(l => !(data.best[l.id] >= 100)))), L, s, mode = 'home', prac = false, flags = [], take = 0, held = new Set(), queue = [], words = [], prevY = HALF, clock = null, deadFor = 0, last = 0, script = null, si = 0, lastMark = 0, wantFull = false, runBest = 0, openedFrom = 'home', count = 0, attractT = 0;
+let pick = Math.min(LEVELS.length - 1, Math.max(0, LEVELS.findIndex(l => !(data.best[l.id] >= 100)))), L, s, mode = 'home', prac = false, flags = [], take = 0, held = new Set(), queue = [], words = [], prevY = HALF, clock = null, deadFor = 0, last = 0, script = null, si = 0, lastMark = 0, count = 0;
 const cache = {}; const stage = i => cache[i] ||= build(LEVELS[i]);
 const show = (id, on) => { $(id).hidden = !on; }, now = () => performance.now() / 1000;
 const say = (t, ms = 1100) => { const m = $('#msg'); m.textContent = t; m.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => m.classList.remove('on'), ms); };
@@ -31,7 +31,7 @@ function begin(i, practice) {
   setTimeout(() => { if (mode === 'load') say('Tuning up…', 9000); }, 250); Promise.race([sound.load(id), new Promise(r => setTimeout(r, 12000))]).then(() => { $('#msg').classList.remove('on'); setTimeout(go, Math.max(0, 200 - (now() - t0) * 1000)); });
 }
 function launch() {                                                       // from the top, or from the last mark
-  const f = prac && flags.at(-1); mode = 'play'; deadFor = 0; queue = []; si = 0; view.reset(); runBest = data.best[L.id] || 0;
+  const f = prac && flags.at(-1); mode = 'play'; deadFor = 0; queue = []; si = 0; view.reset();
   if (f) { s = copy(f.state); s.ev = 0; s.fresh = false; s.hold = held.size > 0 && (s.mode === 'fly' || s.mode === 'slide'); } else { s = start(L); data.takes[L.id] = (data.takes[L.id] || 0) + 1; take = data.takes[L.id]; }
   lastMark = s.t; prevY = s.y; const from = s.t * spt(); words = [{ x: 7.5, y: 4.2, t: prac ? 'Rehearsal' : `Take ${take}`, b: prac ? 'Green flags save your place' : '' }]; if (pick === 0 && !(data.best[L.id] > 20)) words.push({ x: L.X(6.2), y: 5.6, s: .62, t: matchMedia('(pointer:coarse)').matches ? 'Tap to jump' : 'Space or click to jump', b: 'Hold to keep hopping on every beat' });
   if (L.arches[0]) for (const a of L.arches) if (!data.seen.includes(a.mode + a.g + a.small)) { const t = { fly: ['Hold to rise', 'Let go to sink'], slide: ['Hold to go up', 'Let go to go down. Stay between the curtains'], flip: ['Tap to swap floor and ceiling', 'One tap, one swap'], hop: a.g < 0 ? ['Upside down', 'Everything else is the same'] : a.small ? ['Small steps', 'Jumps are twice as quick'] : null }[a.mode]; if (t) words.push({ x: a.x + L.secs[a.sec].speed * 1.9, y: a.mode === 'hop' && a.g > 0 ? 4.3 : a.g < 0 ? 3 : L.secs[a.sec].ceil * .72, t: t[0], b: t[1], s: .7 }); }
@@ -70,12 +70,12 @@ function tick() {
 function advance(tf) {                                                    // run the rules up to this moment, placing each press at the exact tick it was made
   while (mode === 'play') { const q = queue[0], stop = q ? Math.min(tf, q.t) : tf; while (s.t < stop && mode === 'play') { tick(); if (mode === 'play' && prac && !script && s.t - lastMark > 7 * TPB && calmSpot()) mark(true); } if (!q || q.t > tf || mode !== 'play') break; queue.shift(); q.down ? press(s) : release(s); }
 }
-let idle = null; const attract = { runs: 0 };
+let idle = null;
 function frame(ms) {
   requestAnimationFrame(frame); if (document.hidden) return; const gap = last ? ms - last : 16; if (last && gap < 10.4) return; last = ms; const dt = Math.min(.05, gap / 1000); if (lost) return;
   if (mode === 'home') { idleShow(dt); return; }
   if (!L) return; let tf = s.t;
-  if (mode === 'play') { view.pace(gap); tf = clock.read() / spt(); if (tf - s.t > 1.2 * L.bpm / 60 * TPB) { return pause('That was a long hitch, so the show stopped for you.'); } const to = Math.floor(tf); advance(to); if (mode !== 'play') tf = s.t; else tf = Math.max(tf, 0); }
+  if (mode === 'play') { view.pace(gap); tf = clock.read() / spt(); if (tf - s.t > 1.2 * L.bpm / 60 * TPB) { if (!prac && s.t < 3 * TPB) return launch(); return pause('That was a long hitch, so the show stopped for you.'); } const to = Math.floor(tf); advance(to); if (mode !== 'play') tf = s.t; else tf = Math.max(tf, 0); }
   else if (mode === 'dead') { deadFor += Math.min(.5, gap / 1000); if (deadFor > .5) { launch(); tf = s.t; } }
   else if (mode === 'count') { const n = Math.ceil(count * 2); if (n !== $('#msg').n) { $('#msg').n = n; $('#msg').textContent = n || ''; $('#msg').classList.add('on'); sound.fx('ui'); } count -= Math.min(.3, gap / 1000); if (count <= 0) { $('#msg').classList.remove('on'); $('#msg').n = null; mode = 'play'; s.hold = held.size > 0; const from = s.t * spt(); clock = new Clock(from); sound.play(L.id, from); } }
   const f = Math.max(0, Math.min(1, tf - s.t)); view.calm = data.set.calm; paint(tf, dt, f);
@@ -84,9 +84,9 @@ function frame(ms) {
 function paint(tf, dt, f = 0) { const grounded = s.ground || s.dead; view.draw(L, s, tf, dt, { look: data.look, shake: data.set.shake, y: grounded ? s.y : s.y + (s.y - prevY) * f, flags: prac ? flags : null, words, had: data.roses[L.id] || 0, still: mode === 'pause' || mode === 'count' }); }
 
 // Behind the menu: the automatic run of the song on the card, silent
-async function idleShow(dt) {
-  const i = pick; if (!idle || idle.i !== i) { L = stage(i); idle = { i, L, s: start(L), t: 6 * TPB / 2, ev: L.taps, e: 0 }; view.begin(L); s = idle.s; words = []; flags = []; }
-  s = idle.s; view.calm = data.set.calm; idle.t = Math.min(idle.t + dt / spt() * .8, 5 * TPB); while (s.t < idle.t) step(L, s); prevY = s.y; const keep = data.look; paint(s.t + (idle.t - s.t), dt, 0); data.look = keep; attractT += dt;
+function idleShow(dt) {
+  const i = pick; if (!idle || idle.i !== i) { L = stage(i); idle = { i, L, s: start(L), t: (L.taps[0].b - 2.5) * TPB, end: (L.taps[0].b - .3) * TPB }; view.begin(L); s = idle.s; words = []; flags = []; }
+  s = idle.s; view.calm = data.set.calm; idle.t = Math.min(idle.t + dt / spt() * .8, idle.end); while (s.t < idle.t && !s.dead) step(L, s);   // strolls up to the first jump and waits there prevY = s.y; paint(idle.t, dt);
 }
 
 // ---- input
