@@ -11,6 +11,8 @@ A one-button jumping game played in time with the music. Tock, a small metronome
 - Settings for music, sounds, less flashing, screen shake and sound delay, with a tapping test for wireless headphones.
 - Saves on the device and plays offline after the first visit.
 
+**[Play it in your browser](https://zach-shirley.github.io/tocks-big-night/)**
+
 **Status.** First full version, December 2026. Tested by scripts in Chrome, with simulated touch. Not tested on a real phone or in Safari, and nobody has judged the music or difficulty yet. See `STATUS.md`.
 
 ![Bouncing off a drum in Brass Tacks](pictures/2-brass-tacks.jpg)

@@ -1,6 +1,6 @@
 # Tock's Big Night: status
 
-2026-12-25. First full version, finished and committed locally. Waiting for Foundry's check. Not published, not on the Arcade.
+2026-12-25. First full version, finished and committed locally. Checked by Foundry and live at https://zach-shirley.github.io/tocks-big-night/. Not on the Arcade.
 
 **Open it:** `npm start` in this folder, then http://127.0.0.1:5426/. Nothing to install. Pictures are in `pictures/`.
 
