@@ -1,0 +1,1 @@
+{ "name": "Tock's Big Night", "short_name": "Big Night", "start_url": "./", "display": "fullscreen", "orientation": "any", "background_color": "#14050a", "theme_color": "#14050a", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

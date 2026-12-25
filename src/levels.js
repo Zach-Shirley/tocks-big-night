@@ -1,5 +1,5 @@
 // The six songs' charts. One character is half a beat; bars are split by |. See build.js for what each one means.
-//   On foot: 1-4 tacks, c cymbal, p/P gap, u/U step up, q gap and up, n gap and down, d/D step down, h hanging bag,
+//   On foot: 1-4 tacks, c cymbal, p/P gap, u/U step up, q gap and up, n gap and down, d/D step down,
 //   j then b: jump, then ring bells in the air, o/O drum, r a rose for an extra jump.
 //   Upside-down walls (flip): x tack, X row, o gap, w wall, c cymbal. Flying: 0-9 gate height, A-I cymbal height.
 //   Sliding: / and \ up and down, ^ and v quick zigzags.

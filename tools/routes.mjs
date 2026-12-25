@@ -1,0 +1,3 @@
+// node tools/routes.mjs : writes the presses that finish each level, with all three roses, for the page tests and pictures.
+import fs from 'node:fs'; import { LEVELS } from '../src/levels.js'; import { build } from '../src/build.js'; import { run } from './bot.mjs';
+const out = {}; for (const d of LEVELS) { const L = build(d), ev = []; const s = run(L, { roses: true, onPress: (t, v) => ev.push([t, v]) }); if (!s.done || s.roses !== 7) throw Error(d.id + ' not finished with all roses'); out[d.id] = ev; } fs.writeFileSync('tests/routes.json', JSON.stringify(out)); console.log('routes written');

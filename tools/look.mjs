@@ -1,0 +1,5 @@
+// node tools/look.mjs [desktop|side|phone] level:seconds ... : saves pictures of the real page at those moments, muted.
+import fs from 'node:fs'; import { open } from './browser.mjs'; const [size, ...shots] = process.argv.slice(2), R = JSON.parse(fs.readFileSync('tests/routes.json')), t = await open(5540 + Math.random() * 40 | 0, 100), p = await t.page(size), out = process.env.OUT || '.';
+for (const k of shots) { if (k === 'home') { await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/${size}-home.png` }); continue; } const [id, sec] = k.split(':'); await p.evaluate(async ([id, sec, R]) => { const g = __game; g.data.set.mute = true; const i = ['rehearsal', 'brass', 'waltz', 'clockwork', 'strings', 'encore'].indexOf(id); g.begin(i, false); while (g.mode !== 'play') await new Promise(r => setTimeout(r, 50)); g.pause(); g.script(R[id]); document.querySelector('#paused').hidden = true; }, [id, sec, R]);
+  await p.evaluate(([sec]) => { __game.shoot(sec); }, [+sec]); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${size}-${id}-${sec}.png` }); }
+console.log(t.errors); await t.end();

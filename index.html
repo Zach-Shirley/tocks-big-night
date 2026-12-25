@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tock's Big Night</title>
+<meta name="description" content="A one-button jumping game played in time with the music.">
+<meta name="theme-color" content="#12040a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="The stage. Press Space, click or tap to jump."></canvas>
+<div id="hud" hidden>
+  <div id="bar"><i></i><b id="bestmark"></b></div><span id="pct">0%</span>
+  <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="marks" hidden><button id="mark" class="pill">Mark</button><button id="unmark" class="pill">Undo mark</button></div>
+  <p id="msg" aria-live="polite"></p>
+</div>
+
+<main id="home" class="screen">
+  <header><h1>Tock’s <span>Big Night</span></h1><p>Jump in time with the music. One mistake and it’s back to the top.</p></header>
+  <section id="card">
+    <button id="prev" class="round" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="song"><div id="grade"></div><h2 id="name"></h2><p id="about"></p>
+      <div class="meter"><label>Best <b id="bestv"></b></label><div><i id="bestb"></i></div></div>
+      <div class="meter prac"><label>Practice <b id="pracv"></b></label><div><i id="pracb"></i></div></div>
+      <div id="roses" role="img"></div></div>
+    <button id="next" class="round" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </section>
+  <div id="dots"></div>
+  <div class="row"><button id="play" class="big">Play</button><button id="practice" class="big alt">Practice</button></div>
+  <nav class="row"><button id="toCast" class="pill">Performers</button><button id="toSet" class="pill">Settings</button><button id="full" class="pill">Full screen</button></nav>
+</main>
+
+<div id="paused" class="screen sheet" hidden><div class="panel"><h2 id="ptitle">Paused</h2><p id="pinfo"></p><button id="resume" class="big">Resume</button><button id="again" class="big alt">From the start</button><button id="swap" class="pill">Switch to practice</button><div class="row"><button id="pset" class="pill">Settings</button><button id="pfull" class="pill">Full screen</button><button id="quit" class="pill">Song list</button></div></div></div>
+
+<div id="won" class="screen sheet" hidden><div class="panel"><h2 id="wtitle"></h2><p id="winfo"></p><div id="wroses"></div><p id="wnew"></p><button id="wnext" class="big">Next song</button><div class="row"><button id="wagain" class="pill">Play again</button><button id="whome" class="pill">Song list</button></div></div></div>
+
+<div id="cast" class="screen sheet" hidden><div class="panel wide"><h2>Performers</h2><p id="castinfo"></p><div id="grid"></div><button class="big back">Done</button></div></div>
+
+<div id="settings" class="screen sheet" hidden><div class="panel"><h2>Settings</h2>
+  <label class="line">Music<input id="music" type="range" min="0" max="1" step=".05"></label>
+  <label class="line">Sounds<input id="sound" type="range" min="0" max="1" step=".05"></label>
+  <label class="line">Mute everything<input id="mute" type="checkbox"></label>
+  <label class="line">Less flashing<input id="calm" type="checkbox"></label>
+  <label class="line">Screen shake<input id="shake" type="checkbox"></label>
+  <label class="line">Sound delay <output id="delayv"></output><input id="delay" type="range" min="-100" max="400" step="5"></label>
+  <p class="small">If the picture runs ahead of the music, usually with wireless headphones, raise this or let the test set it.</p>
+  <button id="tune" class="pill">Set it by tapping</button>
+  <button class="big back">Done</button></div></div>
+
+<div id="tuner" class="screen sheet" hidden><div class="panel"><h2>Tap with the clicks</h2><p id="tinfo">Listen for a moment, then tap anywhere or press Space on every click.</p><div id="tdots"></div><button id="tstop" class="pill">Cancel</button></div></div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>

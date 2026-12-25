@@ -49,7 +49,6 @@ export function build(def) {
       else if (ch === 'q') { jump(t + fall(-1)); gap(t + .17, t + .62, h + 1); }                                // over a gap, up one
       else if (ch === 'n') { const to = Math.max(0, h - 1); jump(t + fall(h - to)); gap(t + .17, t + .8, to); }   // over a gap, down one
       else if (ch === 'd' || ch === 'D') { need(); const to = ch === 'D' ? 0 : Math.max(0, h - 1), f = Math.sqrt((h - to) / q); lay(t); air = { t0: t, y: h, d: 0, land: t + f, nh: to }; from = t; h = to; }
-      else if (ch === 'h') { L.hazards.push({ k: 'bag', x: X(t), y: Y(h + 1.35), g, w: .34, y0: Math.min(Y(h + 1.35), Y(h + 9)), y1: Math.max(Y(h + 1.35), Y(h + 9)) }); }
       else if (ch === 'j') { jump(); air.gap = true; }
       else if (ch === 'b') {
         if (!air) throw Error(`${def.id}: bell at ${t} but standing`); const y = air.y + rise(t - air.t0, air.d); tap(t, 'bell', L1 * .3);

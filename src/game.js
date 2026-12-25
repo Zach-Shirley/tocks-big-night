@@ -1,0 +1,145 @@
+// Menus, input, the clock, and the loop. The rules are in sim.js and the drawing in view.js.
+import { LEVELS } from './levels.js'; import { build } from './build.js'; import { TPB, start, step, press, release, copy, EV, SMALL, JUMP, PAD, HALF } from './sim.js';
+import { Sound } from './audio.js'; import { View } from './view.js'; import { load, save, CAST, roseCount, takeCount } from './store.js'; import { DRAW } from './cast.js';
+const $ = q => document.querySelector(q), data = load(), sound = new Sound(data.set), view = new View($('#cv'));
+if (data.set.calm === null) data.set.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pick = Math.min(LEVELS.length - 1, Math.max(0, LEVELS.findIndex(l => !(data.best[l.id] >= 100)))), L, s, mode = 'home', prac = false, flags = [], take = 0, held = new Set(), queue = [], words = [], prevY = HALF, clock = null, deadFor = 0, last = 0, script = null, si = 0, lastMark = 0, wantFull = false, runBest = 0, openedFrom = 'home', count = 0, attractT = 0;
+const cache = {}; const stage = i => cache[i] ||= build(LEVELS[i]);
+const show = (id, on) => { $(id).hidden = !on; }, now = () => performance.now() / 1000;
+const say = (t, ms = 1100) => { const m = $('#msg'); m.textContent = t; m.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => m.classList.remove('on'), ms); };
+const spt = () => 60 / L.bpm / TPB;                                                    // seconds in one tick
+const pctOf = st => st.done ? 100 : Math.min(99, Math.floor(100 * st.t / L.ticks));
+
+// ---- the clock: song position in seconds, taken from the sound card and smoothed between its updates
+class Clock {
+  constructor(from) { this.pos = from; this.at = now(); this.live = false; }
+  read(t = now()) {
+    const guess = this.pos + (t - this.at);
+    if (!sound.song || sound.song.k !== L.id || !sound.ready) { this.live = false; return guess; }
+    const real = sound.heard() - data.set.delay / 1000 - (now() - t), err = real - guess;
+    if (!this.live || Math.abs(err) > .12) { this.live = true; this.pos = real; this.at = t; this.fast = 20; } else { this.pos = guess + err * (this.fast-- > 0 ? .25 : .03); this.at = t; }
+    return this.pos;
+  }
+  when(t) { return this.pos + (t - this.at); }
+}
+
+// ---- one attempt
+function begin(i, practice) {
+  pick = i; L = stage(i); prac = practice; flags = []; script = null; view.begin(L); show('#home', false); show('#won', false); show('#paused', false); show('#hud', true); show('#marks', prac); $('#hud').classList.toggle('prac', prac); $('#bestmark').style.left = (data.best[L.id] || 0) + '%'; show('#bestmark', !prac && data.best[L.id] > 0 && data.best[L.id] < 100);
+  sound.wake(); sound.stop(); mode = 'load'; const id = L.id, t0 = now(); s = start(L); prevY = s.y;
+  const go = () => { if (mode === 'load' && L.id === id) launch(); }; if (!sound.ctx) return go();
+  setTimeout(() => { if (mode === 'load') say('Tuning up…', 9000); }, 250); Promise.race([sound.load(id), new Promise(r => setTimeout(r, 12000))]).then(() => { $('#msg').classList.remove('on'); setTimeout(go, Math.max(0, 200 - (now() - t0) * 1000)); });
+}
+function launch() {                                                       // from the top, or from the last mark
+  const f = prac && flags.at(-1); mode = 'play'; deadFor = 0; queue = []; si = 0; view.reset(); runBest = data.best[L.id] || 0;
+  if (f) { s = copy(f.state); s.ev = 0; s.fresh = false; s.hold = held.size > 0 && (s.mode === 'fly' || s.mode === 'slide'); } else { s = start(L); data.takes[L.id] = (data.takes[L.id] || 0) + 1; take = data.takes[L.id]; }
+  lastMark = s.t; prevY = s.y; const from = s.t * spt(); words = [{ x: 7.5, y: 4.2, t: prac ? 'Rehearsal' : `Take ${take}`, b: prac ? 'Green flags save your place' : '' }]; if (pick === 0 && !(data.best[L.id] > 20)) words.push({ x: L.X(6.2), y: 5.6, s: .62, t: matchMedia('(pointer:coarse)').matches ? 'Tap to jump' : 'Space or click to jump', b: 'Hold to keep hopping on every beat' });
+  if (L.arches[0]) for (const a of L.arches) if (!data.seen.includes(a.mode + a.g + a.small)) { const t = { fly: ['Hold to rise', 'Let go to sink'], slide: ['Hold to go up', 'Let go to go down. Stay between the curtains'], flip: ['Tap to swap floor and ceiling', 'One tap, one swap'], hop: a.g < 0 ? ['Upside down', 'Everything else is the same'] : a.small ? ['Small steps', 'Jumps are twice as quick'] : null }[a.mode]; if (t) words.push({ x: a.x + L.secs[a.sec].speed * 1.9, y: a.mode === 'hop' && a.g > 0 ? 4.3 : a.g < 0 ? 3 : L.secs[a.sec].ceil * .72, t: t[0], b: t[1], s: .7 }); }
+  clock = new Clock(from); sound.play(L.id, from + 0); save(data);
+}
+function die() {
+  sound.stop(.02); sound.fx('dead'); view.burst(s, data.look); if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) try { navigator.vibrate(30); } catch { /* not allowed */ }
+  deadFor = 0; const p = pctOf(s), k = prac ? 'prac' : 'best', old = data[k][L.id] || 0; if (p > old) { data[k][L.id] = p; if (!prac && p >= 10) { say(`New best ${p}%`, 900); sound.fx('best'); } } mode = 'dead'; save(data);
+}
+function win() {
+  const id = L.id, was = CAST.filter(c => c.ok(data)).map(c => c.id), k = prac ? 'prac' : 'best'; data[k][id] = 100; if (!prac) data.roses[id] = (data.roses[id] || 0) | s.roses; for (const a of L.arches) { const t = a.mode + a.g + a.small; if (!data.seen.includes(t)) data.seen.push(t); } save(data);
+  mode = 'won'; sound.fx('win'); if (!view.calm) view.confetti(); const fresh = CAST.filter(c => c.ok(data) && !was.includes(c.id));
+  $('#wtitle').textContent = prac ? 'Rehearsed!' : 'Bravo!'; $('#winfo').textContent = prac ? `You got through ${LEVELS[pick].name} in practice. Now try it in one go.` : `${LEVELS[pick].name}, finished on take ${take}.`; drawRoses($('#wroses'), prac ? 0 : s.roses); $('#wroses').hidden = prac;
+  $('#wnew').textContent = fresh.length ? `New performer: ${fresh.map(c => c.name).join(' and ')}` : ''; $('#wnext').textContent = prac ? 'Play it for real' : pick < LEVELS.length - 1 ? 'Next song' : 'Song list'; setTimeout(() => { if (mode === 'won') { show('#won', true); show('#hud', false); } }, 1200);
+}
+function mark(auto) { if (!prac || mode !== 'play' || s.dead) return; flags.push({ x: s.x, y: s.y, g: s.g, state: copy(s) }); lastMark = s.t; if (!auto) sound.fx('mark'); }
+function unmark() { if (prac && flags.length) { flags.pop(); sound.fx('ui'); lastMark = s.t; } }
+const calmSpot = () => { if (s.mode === 'fly' || s.mode === 'slide') return s.t - lastMark > 10 * TPB; if (!s.ground) return false; const b = s.t / TPB; return !L.taps.some(k => k.b > b - .1 && k.b < b + .8) && !L.pads.some(p => p.x > s.x - 1 && p.x < s.x + 4); };
+
+function pause(why) {
+  if (mode !== 'play' && mode !== 'count' && mode !== 'dead' && mode !== 'load') return; if (mode === 'dead' || mode === 'load') { sound.stop(); if (mode === 'dead') launch(); else { s = start(L); mode = 'play'; clock = new Clock(0); } }
+  if (mode === 'play') held.clear(), queue = []; mode = 'pause'; sound.stop(.02); show('#paused', true); $('#ptitle').textContent = LEVELS[pick].name; $('#pinfo').textContent = why || `${prac ? 'Practice' : `Take ${take}`}, ${pctOf(s)}%`; $('#swap').textContent = prac ? 'Switch to playing for real' : 'Switch to practice'; fullText(); $('#resume').focus({ preventScroll: true });
+}
+function resume() { if (mode !== 'pause') return; sound.wake(); show('#paused', false); mode = 'count'; count = 1.5; last = 0; $('#msg').classList.remove('on'); }
+function home() { mode = 'home'; sound.stop(); sound.menu(); for (const q of ['#won', '#paused', '#hud', '#cast', '#settings', '#tuner']) show(q, false); show('#home', true); card(); }
+
+// ---- one step of the rules, with its sounds and sparks
+function tick() {
+  if (script) while (si < script.length && script[si][0] <= s.t) { script[si][1] ? press(s) : release(s); si++; }
+  prevY = s.y; const was = s.ground; step(L, s); const e = s.ev; if (was && !s.ground && !(e & (EV.jump | EV.pad))) view.fall();
+  if (!e) return; const sm = L.secs[s.sec].small;
+  if (e & (EV.jump | EV.bell)) { view.jump(sm ? SMALL.len : JUMP.len); data.jumps++; view.puff(s.x, s.y - s.g * .35, e & EV.bell ? 9 : 3, '#ffe2a0', 3, .3, -s.g); } if (e & EV.bell) sound.fx('bell'); if (e & EV.pad) { view.jump(PAD); sound.fx('drum'); }
+  if (e & EV.flip) { view.puff(s.x, s.y + s.g * .4, 5, '#8fe8ff', 3, .3, -s.g); view.fall(); data.jumps++; } if (e & EV.land) { view.land(s); view.jumped = false; } if (e & EV.arch) { view.jumped = false; } if (e & EV.rose) { sound.fx('rose'); view.puff(s.x, s.y, 14, '#ff6b84', 5, .5, 1); }
+  if (e & EV.dead) die(); if (e & EV.done) win();
+}
+function advance(tf) {                                                    // run the rules up to this moment, placing each press at the exact tick it was made
+  while (mode === 'play') { const q = queue[0], stop = q ? Math.min(tf, q.t) : tf; while (s.t < stop && mode === 'play') { tick(); if (mode === 'play' && prac && !script && s.t - lastMark > 7 * TPB && calmSpot()) mark(true); } if (!q || q.t > tf || mode !== 'play') break; queue.shift(); q.down ? press(s) : release(s); }
+}
+let idle = null; const attract = { runs: 0 };
+function frame(ms) {
+  requestAnimationFrame(frame); if (document.hidden) return; const gap = last ? ms - last : 16; if (last && gap < 10.4) return; last = ms; const dt = Math.min(.05, gap / 1000); if (lost) return;
+  if (mode === 'home') { idleShow(dt); return; }
+  if (!L) return; let tf = s.t;
+  if (mode === 'play') { view.pace(gap); tf = clock.read() / spt(); if (tf - s.t > 1.2 * L.bpm / 60 * TPB) { return pause('That was a long hitch, so the show stopped for you.'); } const to = Math.floor(tf); advance(to); if (mode !== 'play') tf = s.t; else tf = Math.max(tf, 0); }
+  else if (mode === 'dead') { deadFor += Math.min(.5, gap / 1000); if (deadFor > .5) { launch(); tf = s.t; } }
+  else if (mode === 'count') { const n = Math.ceil(count * 2); if (n !== $('#msg').n) { $('#msg').n = n; $('#msg').textContent = n || ''; $('#msg').classList.add('on'); sound.fx('ui'); } count -= Math.min(.3, gap / 1000); if (count <= 0) { $('#msg').classList.remove('on'); $('#msg').n = null; mode = 'play'; s.hold = held.size > 0; const from = s.t * spt(); clock = new Clock(from); sound.play(L.id, from); } }
+  const f = Math.max(0, Math.min(1, tf - s.t)); view.calm = data.set.calm; paint(tf, dt, f);
+  const p = s.done ? 1 : s.t / L.ticks; $('#bar i').style.transform = `scaleX(${p.toFixed(4)})`; const t = pctOf(s) + '%'; if ($('#pct').textContent !== t) $('#pct').textContent = t;
+}
+function paint(tf, dt, f = 0) { const grounded = s.ground || s.dead; view.draw(L, s, tf, dt, { look: data.look, shake: data.set.shake, y: grounded ? s.y : s.y + (s.y - prevY) * f, flags: prac ? flags : null, words, had: data.roses[L.id] || 0, still: mode === 'pause' || mode === 'count' }); }
+
+// Behind the menu: the automatic run of the song on the card, silent
+async function idleShow(dt) {
+  const i = pick; if (!idle || idle.i !== i) { L = stage(i); idle = { i, L, s: start(L), t: 6 * TPB / 2, ev: L.taps, e: 0 }; view.begin(L); s = idle.s; words = []; flags = []; }
+  s = idle.s; view.calm = data.set.calm; idle.t = Math.min(idle.t + dt / spt() * .8, 5 * TPB); while (s.t < idle.t) step(L, s); prevY = s.y; const keep = data.look; paint(s.t + (idle.t - s.t), dt, 0); data.look = keep; attractT += dt;
+}
+
+// ---- input
+const inPlay = () => mode === 'play' || mode === 'dead' || mode === 'count' || mode === 'pause';
+function down(key, stamp) { if (tuner) return tapTune(stamp); if (!inPlay()) return; const first = held.size === 0; held.add(key); if (mode === 'dead') { if (deadFor > .18 && first) launch(); return; } if (mode === 'play' && first && !script) queue.push({ t: at(stamp), down: 1 }); }
+function up(key, stamp) { if (!held.delete(key) || held.size) return; if (mode === 'play' && !script) queue.push({ t: at(stamp), down: 0 }); }
+const at = stamp => { const t = stamp > 0 && Math.abs(performance.now() - stamp) < 250 ? stamp / 1000 : now(); return Math.max(s.t, queue.at(-1)?.t || 0, Math.round(clock.when(t) / spt())); };
+const JUMPKEYS = ['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter'];
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const sheet = document.querySelector('.sheet:not([hidden])'), onButton = e.target.closest?.('button,input');
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (e.repeat) return; e.preventDefault(); if (tuner) return stopTune(); if (!$('#settings').hidden || !$('#cast').hidden) return closeSheet(); if (mode === 'pause') resume(); else pause(); return; }
+  if (e.repeat) { if (JUMPKEYS.includes(e.code) && !(onButton && onButton.type === 'range')) e.preventDefault(); return; }
+  if (tuner && JUMPKEYS.includes(e.code)) { e.preventDefault(); return down(e.code, e.timeStamp); }
+  if (sheet) return;
+  if (mode === 'home') { if (e.code === 'ArrowRight') turn(1); if (e.code === 'ArrowLeft') turn(-1); if ((e.code === 'Space' || e.code === 'Enter') && !onButton) { e.preventDefault(); begin(pick, false); } return; }
+  if (JUMPKEYS.includes(e.code)) { e.preventDefault(); down(e.code, e.timeStamp); } if (e.code === 'KeyR' && inPlay() && mode !== 'pause') { sound.stop(.02); launch(); } if (e.code === 'KeyZ') mark(); if (e.code === 'KeyX') unmark();
+});
+addEventListener('keyup', e => { if (JUMPKEYS.includes(e.code)) { if (inPlay()) e.preventDefault(); up(e.code, e.timeStamp); } });
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; if (e.target.closest('button,input,label,.panel') && !tuner) return; if (e.target.closest('#tstop')) return; e.preventDefault(); if (mode !== 'pause') down('p' + e.pointerId, e.timeStamp); }, { passive: false });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => up('p' + e.pointerId, e.timeStamp));
+addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); }); for (const k of ['touchmove', 'gesturestart', 'dblclick']) document.addEventListener(k, e => { if (!e.target.closest?.('.panel,input')) e.preventDefault(); }, { passive: false });
+const away = () => { held.clear(); if (inPlay() || mode === 'load') pause('Paused while you were away.'); if (tuner) stopTune(); };
+addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); sound.sleep(); } else { last = 0; if (sound.ctx) sound.wake(); } });
+let lost = false; $('#cv').addEventListener('contextlost', e => { e.preventDefault(); lost = true; away(); }); $('#cv').addEventListener('contextrestored', () => { lost = false; view.back = null; view.vig = null; view.spr = {}; });
+addEventListener('resize', () => view.resize()); addEventListener('orientationchange', () => { if (mode === 'play') pause('Paused while you turned the screen.'); });
+
+// ---- full screen
+const fs = () => document.fullscreenElement || document.webkitFullscreenElement, canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+function fullText() { for (const q of ['#full', '#pfull']) { show(q, !!canFull); $(q).textContent = fs() ? 'Leave full screen' : 'Full screen'; } }
+function full() { const d = document.documentElement, p = fs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p?.then?.(() => { if (fs()) screen.orientation?.lock?.('landscape').catch(() => {}); }).catch?.(() => {}); }
+for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => { fullText(); if (!fs() && mode === 'play') pause('Paused, because full screen closed.'); });
+
+// ---- menus
+const icon = (id, size) => { const o = document.createElement('canvas'); o.width = o.height = size * 2; const c = o.getContext('2d'); c.scale(size * 1.6, size * 1.6); c.translate(.625, .7); DRAW[id](c, .5, 1, 0); return o; };
+function drawRoses(el, bits) { el.replaceChildren(...[0, 1, 2].map(i => { const o = document.createElement('canvas'); o.width = 80; o.height = 90; const c = o.getContext('2d'); c.scale(50, 50); c.translate(.8, .95); view.roseIcon(c); if (!(bits >> i & 1)) o.className = 'off'; return o; })); el.setAttribute('aria-label', `${[0, 1, 2].filter(i => bits >> i & 1).length} of 3 roses`); }
+function card() { const d = LEVELS[pick], b = data.best[d.id] || 0, p = data.prac[d.id] || 0; $('#grade').textContent = `${pick + 1} of ${LEVELS.length} · ${d.grade}`; $('#name').textContent = d.name; $('#about').textContent = d.song; $('#bestv').textContent = b + '%'; $('#bestb').style.width = b + '%'; $('#pracv').textContent = p + '%'; $('#pracb').style.width = p + '%'; drawRoses($('#roses'), data.roses[d.id] || 0); $('#dots').replaceChildren(...LEVELS.map((l, i) => { const o = document.createElement('i'); o.className = (i === pick ? 'on ' : '') + (data.best[l.id] >= 100 ? 'done' : ''); return o; })); }
+function turn(d) { pick = (pick + d + LEVELS.length) % LEVELS.length; sound.fx('ui'); card(); }
+function castList() { const n = CAST.filter(c => c.ok(data)).length; $('#castinfo').textContent = `${n} of ${CAST.length} have joined. They look different but play the same. Roses caught: ${roseCount(data)} of 18. Takes: ${takeCount(data)}.`; $('#grid').replaceChildren(...CAST.map(p => { const ok = p.ok(data), b = document.createElement('button'), t = document.createElement('small'); b.append(icon(p.id, 76), p.name); t.textContent = p.how; b.append(t); b.disabled = !ok; b.className = (ok ? '' : 'no ') + (data.look === p.id ? 'on' : ''); b.onclick = () => { data.look = p.id; save(data); sound.fx('mark'); castList(); }; return b; })); }
+function closeSheet() { show('#cast', false); show('#settings', false); if (mode === 'pause') show('#paused', true); save(data); }
+function settings() { const v = data.set; for (const k of ['music', 'sound', 'delay']) $('#' + k).value = v[k]; for (const k of ['mute', 'calm', 'shake']) $('#' + k).checked = v[k]; $('#delayv').textContent = v.delay + ' ms'; show('#paused', false); show('#settings', true); }
+for (const k of ['music', 'sound', 'delay']) $('#' + k).addEventListener('input', e => { data.set[k] = +e.target.value; $('#delayv').textContent = data.set.delay + ' ms'; sound.set(data.set); if (k === 'sound') sound.fx('mark'); save(data); });
+for (const k of ['mute', 'calm', 'shake']) $('#' + k).addEventListener('change', e => { data.set[k] = e.target.checked; sound.set(data.set); save(data); });
+const on = (q, f) => $(q).addEventListener('click', e => { e.currentTarget.blur(); sound.wake(); f(); });
+on('#prev', () => turn(-1)); on('#next', () => turn(1)); on('#play', () => begin(pick, false)); on('#practice', () => begin(pick, true)); on('#toCast', () => { castList(); show('#cast', true); sound.menu(); }); on('#toSet', settings); on('#pset', settings); on('#full', full); on('#pfull', full);
+on('#pause', () => pause()); on('#resume', resume); on('#again', () => { flags = []; show('#paused', false); launch(); }); on('#swap', () => begin(pick, !prac)); on('#quit', home); on('#whome', home); on('#wagain', () => begin(pick, prac)); on('#wnext', () => prac ? begin(pick, false) : pick < LEVELS.length - 1 ? begin(pick + 1, false) : home()); on('#mark', () => mark()); on('#unmark', unmark); for (const b of document.querySelectorAll('.back')) b.addEventListener('click', closeSheet);
+
+// ---- setting the sound delay by tapping along: compares each tap with the click it was meant for
+let tuner = null; on('#tune', async () => { show('#settings', false); show('#tuner', true); if (data.set.mute) $('#tinfo').textContent = 'Sound is muted, so there is nothing to tap to. Turn mute off first.'; else $('#tinfo').textContent = 'Listen for a moment, then tap anywhere or press Space on every click.'; await sound.load('fx'); if (sound.song) sound.stop(); const t0 = (sound.ctx?.currentTime || 0) + .6; tuner = { t0, off: [], n: 0 }; $('#tdots').replaceChildren(...Array.from({ length: 12 }, () => document.createElement('i'))); if (sound.ready) for (let i = 0; i < 40; i++) sound.fx('test', 1, i % 4 ? 1 : 1.3, t0 + i * .6); });
+function tapTune(stamp) { const c = sound.ctx; if (!c) return; const lag = Math.min(.2, Math.max(0, (performance.now() - (stamp || performance.now())) / 1000)), t = c.currentTime - lag - (c.outputLatency || c.baseLatency || 0) - tuner.t0; if (t < .3) return; let d = t % .6; if (d > .42) d -= .6; if (++tuner.n > 2) { tuner.off.push(d); $('#tdots').children[tuner.off.length - 1]?.classList.add('on'); } if (tuner.off.length >= 12) { const a = tuner.off.sort((x, y) => x - y).slice(3, 9), m = a.reduce((x, y) => x + y) / 6; data.set.delay = Math.max(-100, Math.min(400, Math.round(m * 200) * 5)); save(data); stopTune(); } }
+function stopTune() { tuner = null; show('#tuner', false); const v = data.set; sound.sfx?.disconnect(); if (sound.ctx) { sound.sfx = sound.ctx.createGain(); sound.sfx.connect(sound.master); sound.set(v, true); } settings(); if (mode === 'home') sound.menu(); } on('#tstop', stopTune);
+
+addEventListener('pointerup', () => { if (mode === 'home' && !tuner) { sound.wake(); if (!sound.song && !sound.want) sound.menu(); } }, { passive: true });
+fullText(); card(); requestAnimationFrame(frame);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
+// For the tests: play written presses through the real page, and look at the state.
+window.__game = { data, sound, view, get s() { return s; }, get L() { return L; }, get mode() { return mode; }, get prac() { return prac; }, get flags() { return flags; }, get clock() { return clock; }, begin, launch, pause, resume, home, mark, script(e) { script = e; si = 0; }, skip(sec) { const n = Math.round(sec / spt()); for (let i = 0; i < n && mode === 'play'; i++) tick(); }, shoot(sec) { mode = 'play'; const n = Math.round(sec / spt()); while (s.t < n && mode === 'play') { tick(); if (n - s.t < 480 && s.t % 12 === 0) paint(s.t, 12 * spt()); } if (mode === 'play') mode = 'pause'; }, frame(dt = .016) { paint(s.t, dt); }, spt: () => spt() };
