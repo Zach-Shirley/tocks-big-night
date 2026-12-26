@@ -14,10 +14,12 @@ export class Sound {
   sleep() { this.ctx?.suspend().catch(() => {}); }
   // Each file starts with a click at a known moment. Finding it cancels whatever padding a browser's decoder adds.
   load(k) {
+    const song = k !== 'fx' && k !== 'menu'; if (song) this.wanted = k;                                                   // the last song asked for is the one to keep
     if (!this.ctx) return Promise.resolve(null); if (this.buf[k]) return Promise.resolve(this.buf[k]);
     return this.raw[k] ||= fetch(`audio/${k}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(b => {
       const d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate * .2); let i = 0; while (i < n && Math.abs(d[i]) < .1) i++; this.t0[k] = i < n ? i / b.sampleRate - MARK : 0;
-      for (const o of Object.keys(this.buf)) if (o !== 'fx' && o !== 'menu') { delete this.buf[o]; delete this.raw[o]; }      // one song in memory at a time
+      if (song && this.wanted !== k) { this.raw[k] = null; return null; }                                                 // another song was chosen while this one loaded
+      if (song) for (const o of Object.keys(this.buf)) if (o !== 'fx' && o !== 'menu') { delete this.buf[o]; delete this.raw[o]; }      // one song in memory at a time
       return this.buf[k] = b;
     }).catch(() => { this.raw[k] = null; return null; });
   }

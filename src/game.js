@@ -30,8 +30,9 @@ function begin(i, practice) {
   const go = () => { if (mode === 'load' && L.id === id) launch(); }; if (!sound.ctx) return go();
   setTimeout(() => { if (mode === 'load') say('Tuning up…', 9000); }, 250); Promise.race([sound.load(id), new Promise(r => setTimeout(r, 12000))]).then(() => { $('#msg').classList.remove('on'); setTimeout(go, Math.max(0, 200 - (now() - t0) * 1000)); });
 }
+const uncount = () => { const m = $('#msg'); if (m.n != null) { m.classList.remove('on'); m.n = null; } };   // take a countdown number off the stage
 function launch() {                                                       // from the top, or from the last mark
-  const f = prac && flags.at(-1); mode = 'play'; deadFor = 0; queue = []; si = 0; view.reset();
+  const f = prac && flags.at(-1); mode = 'play'; deadFor = 0; queue = []; si = 0; view.reset(); uncount();
   if (f) { s = copy(f.state); s.ev = 0; s.fresh = false; s.hold = held.size > 0 && (s.mode === 'fly' || s.mode === 'slide'); } else { s = start(L); data.takes[L.id] = (data.takes[L.id] || 0) + 1; take = data.takes[L.id]; }
   lastMark = s.t; prevY = s.y; const from = s.t * spt(); words = [{ x: 7.5, y: 4.2, t: prac ? 'Rehearsal' : `Take ${take}`, b: prac ? 'Green flags save your place' : '' }]; if (pick === 0 && !(data.best[L.id] > 20)) words.push({ x: L.X(6.2), y: 5.6, s: .62, t: matchMedia('(pointer:coarse)').matches ? 'Tap to jump' : 'Space or click to jump', b: 'Hold to keep hopping on every beat' });
   if (L.arches[0]) for (const a of L.arches) if (!data.seen.includes(a.mode + a.g + a.small)) { const t = { fly: ['Hold to rise', 'Let go to sink'], slide: ['Hold to go up', 'Let go to go down. Stay between the curtains'], flip: ['Tap to swap floor and ceiling', 'One tap, one swap'], hop: a.g < 0 ? ['Upside down', 'Everything else is the same'] : a.small ? ['Small steps', 'Jumps are twice as quick'] : null }[a.mode]; if (t) words.push({ x: a.x + L.secs[a.sec].speed * 1.9, y: a.mode === 'hop' && a.g > 0 ? 4.3 : a.g < 0 ? 3 : L.secs[a.sec].ceil * .72, t: t[0], b: t[1], s: .7 }); }
@@ -54,9 +55,9 @@ const calmSpot = () => { if (s.mode === 'fly' || s.mode === 'slide') return s.t 
 
 function pause(why) {
   if (mode !== 'play' && mode !== 'count' && mode !== 'dead' && mode !== 'load') return; if (mode === 'dead' || mode === 'load') { sound.stop(); if (mode === 'dead') launch(); else { s = start(L); mode = 'play'; clock = new Clock(0); } }
-  if (mode === 'play') held.clear(), queue = []; mode = 'pause'; sound.stop(.02); show('#paused', true); $('#ptitle').textContent = LEVELS[pick].name; $('#pinfo').textContent = why || `${prac ? 'Practice' : `Take ${take}`}, ${pctOf(s)}%`; $('#swap').textContent = prac ? 'Switch to playing for real' : 'Switch to practice'; fullText(); $('#resume').focus({ preventScroll: true });
+  if (mode === 'play') held.clear(), queue = []; uncount(); mode = 'pause'; sound.stop(.02); show('#paused', true); $('#ptitle').textContent = LEVELS[pick].name; $('#pinfo').textContent = why || `${prac ? 'Practice' : `Take ${take}`}, ${pctOf(s)}%`; $('#swap').textContent = prac ? 'Switch to playing for real' : 'Switch to practice'; fullText(); $('#resume').focus({ preventScroll: true });
 }
-function resume() { if (mode !== 'pause') return; sound.wake(); show('#paused', false); mode = 'count'; count = 1.5; last = 0; $('#msg').classList.remove('on'); }
+function resume() { if (mode !== 'pause') return; sound.wake(); if (s.t === 0 && sound.ctx && !sound.buf[L.id]) return begin(pick, prac); show('#paused', false); mode = 'count'; count = 1.5; last = 0; $('#msg').classList.remove('on'); }
 function home() { mode = 'home'; sound.stop(); sound.menu(); for (const q of ['#won', '#paused', '#hud', '#cast', '#settings', '#tuner']) show(q, false); show('#home', true); card(); }
 
 // ---- one step of the rules, with its sounds and sparks
@@ -92,7 +93,7 @@ function idleShow(dt) {
 
 // ---- input
 const inPlay = () => mode === 'play' || mode === 'dead' || mode === 'count' || mode === 'pause';
-function down(key, stamp) { if (tuner) return tapTune(stamp); if (!inPlay()) return; const first = held.size === 0; held.add(key); if (mode === 'dead') { if (deadFor > .18 && first) launch(); return; } if (mode === 'play' && first && !script) queue.push({ t: at(stamp), down: 1 }); }
+function down(key, stamp) { if (tuner) return tapTune(stamp); if (!inPlay()) return; const first = held.size === 0; held.add(key); if (mode === 'dead') { if (deadFor > .18 && first) launch(); return; } if (mode === 'play' && !script) { const t = at(stamp); if (!first) queue.push({ t, down: 0 }); queue.push({ t, down: 1 }); } }   // a second thumb is a fresh tap
 function up(key, stamp) { if (!held.delete(key) || held.size) return; if (mode === 'play' && !script) queue.push({ t: at(stamp), down: 0 }); }
 const at = stamp => { const t = stamp > 0 && Math.abs(performance.now() - stamp) < 250 ? stamp / 1000 : now(); return Math.max(s.t, queue.at(-1)?.t || 0, Math.round(clock.when(t) / spt())); };
 const JUMPKEYS = ['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter'];
