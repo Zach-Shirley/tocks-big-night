@@ -79,7 +79,7 @@ function tick() {
   if (act >= 0 && !s.dead && s.t >= part().end) winAct(); if (!e) return; const sm = L.secs[s.sec].small;
   if (e & (EV.jump | EV.bell)) { view.jump(sm ? SMALL.len : JUMP.len); data.jumps++; view.puff(s.x, s.y - s.g * .35, e & EV.bell ? 9 : 3, '#ffe2a0', 3, .3, -s.g); } if (e & EV.bell) sound.fx('bell'); if (e & EV.pad) { view.jump(PAD); sound.fx('drum'); }
   if (e & EV.flip) { view.puff(s.x, s.y + s.g * .4, 5, '#8fe8ff', 3, .3, -s.g); view.fall(); data.jumps++; } if (e & EV.land) { view.land(s); view.jumped = false; } if (e & EV.arch) { view.jumped = false; } if (e & EV.rose) { sound.fx('rose'); view.puff(s.x, s.y, 14, '#ff6b84', 5, .5, 1); }
-  if (e & EV.dead) return die(); if (act >= 0) return; if (e & EV.done) win(); else if (e & EV.arch && !prac && !(lit(data, L.id) >> s.sec - 1 & 1)) { light(s.sec - 1); say(`Act ${s.sec} lit`, 900); }
+  if (e & EV.dead) return die(); if (act >= 0) return; if (e & EV.done) win(); else if (e & EV.arch && !prac && !(lit(data, L.id) >> s.sec - 1 & 1)) { light(s.sec - 1); if ($('#learn').act === s.sec - 1) show('#learn', false); say(`Act ${s.sec} lit`, 900); }
 }
 // What a jump looked like against the beat: a gold ring when it was right on, a word when it was off, and a brighter stage for a streak
 function judged(v) {
