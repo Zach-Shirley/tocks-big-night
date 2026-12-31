@@ -52,3 +52,10 @@ header p{margin-top:12px;opacity:.85}
 @media (orientation:portrait) and (max-height:720px){#home{gap:11px}#home header p{display:none}#song{padding:14px 20px}}
 @media (max-height:600px){#turn{display:none}}
 @media (orientation:portrait) and (max-width:385px){#home h1{font-size:10vw}#home nav{gap:8px}#home nav .pill{padding:0 12px;font-size:14px}}
+#streak{position:absolute;top:calc(62px + var(--safeT));left:50%;translate:-50% 0;padding:3px 13px;border-radius:12px;background:#1a070ccc;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;animation:bump .18s}#streak.t1{color:var(--gold);font-size:17px}#streak.t2{color:#ffe27a;font-size:19px;box-shadow:0 0 0 1.5px #ffcf6b}#streak.t3{color:#2a0a06;background:var(--gold);font-size:21px}
+@keyframes bump{from{scale:1.18}to{scale:1}}
+.stars{display:inline-flex;gap:3px}.stars svg{width:20px;height:20px;fill:#fff1d62e}.stars svg.on{fill:var(--gold)}
+#timing{display:flex;align-items:center;gap:9px;margin-top:12px;min-height:22px;font-size:14px;line-height:1.2}#timing span{opacity:.7}
+#wtime{display:flex;flex-direction:column;align-items:center;gap:3px}#wtime .stars svg{width:40px;height:40px}#wtime b{font-size:19px}#wtime span{font-size:14px;opacity:.85}
+@media (max-height:520px){#msg{top:36%}#timing{grid-column:2;grid-row:5;margin-top:6px}#streak{top:calc(56px + var(--safeT))}#wtime .stars svg{width:28px;height:28px}#wroses{height:34px}#wroses canvas{width:30px;height:34px}}
+@media (prefers-reduced-motion:reduce){#streak{animation:none}}

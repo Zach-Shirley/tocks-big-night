@@ -13,7 +13,7 @@
 <body>
 <canvas id="cv" aria-label="The stage. Press Space, click or tap to jump."></canvas>
 <div id="hud" hidden>
-  <div id="bar"><i></i><b id="bestmark"></b></div><span id="pct">0%</span>
+  <div id="bar"><i></i><b id="bestmark"></b></div><span id="pct">0%</span><span id="streak" hidden></span>
   <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <div id="marks" hidden><button id="mark" class="pill">Mark</button><button id="unmark" class="pill">Undo mark</button></div>
   <p id="msg" aria-live="polite"></p>
@@ -26,7 +26,7 @@
     <div id="song"><div id="grade"></div><h2 id="name"></h2><p id="about"></p>
       <div class="meter"><label>Best <b id="bestv"></b></label><div><i id="bestb"></i></div></div>
       <div class="meter prac"><label>Practice <b id="pracv"></b></label><div><i id="pracb"></i></div></div>
-      <div id="roses" role="img"></div></div>
+      <div id="timing"></div><div id="roses" role="img"></div></div>
     <button id="next" class="round" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </section>
   <div id="dots"></div>
@@ -37,7 +37,7 @@
 
 <div id="paused" class="screen sheet" hidden><div class="panel"><h2 id="ptitle">Paused</h2><p id="pinfo"></p><button id="resume" class="big">Resume</button><button id="again" class="big alt">From the start</button><button id="swap" class="pill">Switch to practice</button><div class="row"><button id="pset" class="pill">Settings</button><button id="pfull" class="pill">Full screen</button><button id="quit" class="pill">Song list</button></div></div></div>
 
-<div id="won" class="screen sheet" hidden><div class="panel"><h2 id="wtitle"></h2><p id="winfo"></p><div id="wroses"></div><p id="wnew"></p><button id="wnext" class="big">Next song</button><div class="row"><button id="wagain" class="pill">Play again</button><button id="whome" class="pill">Song list</button></div></div></div>
+<div id="won" class="screen sheet" hidden><div class="panel"><h2 id="wtitle"></h2><p id="winfo"></p><div id="wtime"></div><div id="wroses"></div><p id="wnew"></p><button id="wnext" class="big">Next song</button><div class="row"><button id="wagain" class="pill">Play again</button><button id="whome" class="pill">Song list</button></div></div></div>
 
 <div id="cast" class="screen sheet" hidden><div class="panel wide"><h2>Performers</h2><p id="castinfo"></p><div id="grid"></div><button class="big back">Done</button></div></div>
 
