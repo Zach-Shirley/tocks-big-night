@@ -1,0 +1,52 @@
+// Written by tools/acts.mjs: where each act of a song starts when it is played on its own.
+export const ACTS = {
+  rehearsal: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":3840},
+    {"s":{"t":3610,"x":135.375,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":8},"end":7680},
+    {"s":{"t":7680,"x":288,"y":0.42,"vy":0,"g":1,"ground":false,"left":7212,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":11},"end":11520},
+    {"s":{"t":11520,"x":432,"y":5.000555555555659,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":7212,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":3,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":11},"end":15360},
+    {"s":{"t":15130,"x":567.375,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":3,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":31,"hi":15},"end":20160},
+  ],
+  brass: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":3840},
+    {"s":{"t":3840,"x":153.6,"y":0.42,"vy":-0.0012777777777777776,"g":-1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":1,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":16},"end":7680},
+    {"s":{"t":7680,"x":307.2,"y":6.58,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":28},"end":11520},
+    {"s":{"t":11520,"x":460.79999999999995,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":3,"bell":-1,"pad":2,"roses":0,"dead":false,"done":false,"ev":0,"bi":9,"hi":33},"end":15360},
+    {"s":{"t":15360,"x":614.4,"y":4.931222222222221,"vy":0.08333333333333352,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"flip","z":1,"sec":4,"bell":-1,"pad":2,"roses":0,"dead":false,"done":false,"ev":0,"bi":9,"hi":33},"end":19200},
+    {"s":{"t":19200,"x":768,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":5,"bell":-1,"pad":2,"roses":0,"dead":false,"done":false,"ev":0,"bi":39,"hi":43},"end":24000},
+  ],
+  waltz: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":4320},
+    {"s":{"t":4320,"x":165.6,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"slide","z":1,"sec":1,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":13},"end":7200},
+    {"s":{"t":7200,"x":276,"y":0.4583333333333346,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":13},"end":11520},
+    {"s":{"t":11520,"x":441.6,"y":0.42,"vy":-0.0012777777777777776,"g":-1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":3,"bell":2,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":6,"hi":21},"end":14400},
+    {"s":{"t":14400,"x":552,"y":6.579305555555556,"vy":-0.08333333333333333,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":4,"bell":2,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":6,"hi":30},"end":18720},
+    {"s":{"t":18720,"x":717.6,"y":4.000138888888987,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":5,"bell":2,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":6,"hi":30},"end":24480},
+  ],
+  clockwork: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":3840},
+    {"s":{"t":3840,"x":160,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"flip","z":1,"sec":1,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":1,"hi":17},"end":7680},
+    {"s":{"t":7680,"x":320,"y":0.231,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":0.55,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":40},"end":11520},
+    {"s":{"t":11520,"x":480,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":3,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":3,"hi":60},"end":15360},
+    {"s":{"t":15360,"x":640,"y":5.00055555555568,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":4,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":3,"hi":61},"end":19200},
+    {"s":{"t":19200,"x":800,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"flip","z":1,"sec":5,"bell":2,"pad":1,"roses":0,"dead":false,"done":false,"ev":0,"bi":40,"hi":67},"end":21120},
+    {"s":{"t":21120,"x":880,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":6,"bell":2,"pad":1,"roses":0,"dead":false,"done":false,"ev":0,"bi":40,"hi":75},"end":26880},
+  ],
+  strings: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":3840},
+    {"s":{"t":3840,"x":166.4,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"slide","z":1,"sec":1,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":25},"end":7680},
+    {"s":{"t":7680,"x":332.8,"y":0.4633333333333335,"vy":-0.0012777777777777776,"g":-1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":25},"end":11520},
+    {"s":{"t":11520,"x":499.20000000000005,"y":6.510666666666666,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"flip","z":1,"sec":3,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":43},"end":15360},
+    {"s":{"t":15360,"x":665.6,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":4,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":10,"hi":69},"end":19200},
+    {"s":{"t":19200,"x":832,"y":6.000555555555646,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":5,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":11,"hi":71},"end":24960},
+  ],
+  encore: [
+    {"s":{"t":0,"x":0,"y":0.42,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":0,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":0,"hi":0},"end":3840},
+    {"s":{"t":3840,"x":172.8,"y":0.231,"vy":0,"g":1,"ground":true,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":0.55,"sec":1,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":29},"end":7680},
+    {"s":{"t":7680,"x":345.6,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"slide","z":1,"sec":2,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":62},"end":11520},
+    {"s":{"t":11520,"x":518.4000000000001,"y":0.46500000000000036,"vy":-0.0012777777777777776,"g":-1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":3,"bell":-1,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":62},"end":15360},
+    {"s":{"t":15360,"x":691.2,"y":6.510666666666666,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"flip","z":1,"sec":4,"bell":0,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":2,"hi":83},"end":19200},
+    {"s":{"t":19200,"x":864,"y":0.42,"vy":0,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"fly","z":1,"sec":5,"bell":0,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":11,"hi":114},"end":23040},
+    {"s":{"t":23040,"x":1036.8,"y":4.000555555555472,"vy":-0.0012777777777777776,"g":1,"ground":false,"left":-99,"hold":false,"fresh":false,"pressT":-99,"mode":"hop","z":1,"sec":6,"bell":0,"pad":-1,"roses":0,"dead":false,"done":false,"ev":0,"bi":11,"hi":117},"end":28800},
+  ],
+};

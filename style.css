@@ -59,3 +59,12 @@ header p{margin-top:12px;opacity:.85}
 #wtime{display:flex;flex-direction:column;align-items:center;gap:3px}#wtime .stars svg{width:40px;height:40px}#wtime b{font-size:19px}#wtime span{font-size:14px;opacity:.85}
 @media (max-height:520px){#msg{top:36%}#timing{grid-column:2;grid-row:5;margin-top:6px}#streak{top:calc(56px + var(--safeT))}#wtime .stars svg{width:28px;height:28px}#wroses{height:34px}#wroses canvas{width:30px;height:34px}}
 @media (prefers-reduced-motion:reduce){#streak{animation:none}}
+#acts{width:min(620px,100%);text-align:center}#actinfo{font-size:14px;margin-bottom:7px}#actinfo b{color:var(--gold);margin-left:6px}
+.acts{display:flex;gap:7px;justify-content:center}.acts button{flex:1 1 0;max-width:74px;min-width:0;min-height:56px;padding:5px 0 3px;border-radius:14px;background:#2a0b12e0;box-shadow:inset 0 0 0 1.5px #ffcf6b3d;font-weight:700;font-size:14px;line-height:1.1;color:#fff1d6b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.acts .lit{background:linear-gradient(#ffdd8a,#e79a35);color:#3a1006;box-shadow:0 0 16px #ffb84d66}.acts .now{outline:3px solid var(--cream);outline-offset:2px}
+.ai{display:inline-grid}.ai svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#learn{position:absolute;left:50%;translate:-50% 0;bottom:calc(16px + var(--safeB));min-height:52px;pointer-events:auto;display:flex;align-items:center;gap:8px;background:#ffcf6b;color:#3a1006;font-weight:800;font-size:17px;box-shadow:0 6px 20px #0009}
+#hud.act #bar i{background:linear-gradient(90deg,#e79a35,#ffe9a8)}
+@media (max-height:520px){#acts{display:flex;align-items:center;gap:12px;width:min(640px,100%)}#actinfo{margin:0;flex:none;font-size:13px;text-align:left}#actinfo b{display:block;margin:0}#acts .acts{flex:1}.acts button{min-height:46px;flex-direction:row;gap:4px}.ai svg{width:22px;height:22px}}
+@media (orientation:portrait) and (max-width:400px){#acts{width:calc(100% + 20px)}.acts{gap:5px}#wacts{margin:0 -16px}.acts button{min-width:44px}}
+@media (orientation:portrait) and (max-height:800px){#dots,#about{display:none}#home{gap:9px}#home .meter{margin-top:8px}#roses{margin-top:8px}#timing{margin-top:8px}#actinfo{margin-bottom:4px}#acts .acts button{min-height:50px}#home .big{min-height:52px}}

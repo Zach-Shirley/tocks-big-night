@@ -5,10 +5,11 @@ A one-button jumping game played in time with the music. Tock, a small metronome
 - Six songs, each with its own stage, from easy to extreme.
 - A jump lasts exactly one beat, so holding the button hops in time.
 - The stage changes how you move: riding a trumpet, swapping floor and ceiling, sliding between curtains, running upside down, taking small quick steps.
+- Every song splits into acts, 37 in all. Play one alone to light its lamp, or light it on the way past in a real take. Three hits in the same act and the game offers to teach it.
 - Practice mode puts down flags to carry on from. Best percentages are kept for both modes.
 - Every jump is judged against the beat. A streak in time lights the stage up, and finishing a song earns up to three stars for timing.
 - After a hit, the next take marks where the press belonged, and says whether it was early or late.
-- Three roses hidden in each song, and twelve performers to unlock.
+- Three roses hidden in each song, and thirteen performers to unlock.
 - **Touch:** tap or hold anywhere. **Keyboard:** Space, ↑ or W. Esc pauses, R restarts, Z and X add and remove a practice flag. **Mouse:** click.
 - Settings for music, sounds, less flashing, screen shake and sound delay, with a tapping test for wireless headphones.
 - Saves on the device and plays offline after the first visit.
@@ -32,7 +33,9 @@ A one-button jumping game played in time with the music. Tock, a small metronome
 - `tools/music.mjs` writes each song from the same line of characters: every press is a loud note of the tune.
 - `src/audio.js` keeps the clock. The game follows the sound card, not the screen.
 
-After changing a stage: `node tools/music.mjs <song>` (needs ffmpeg), `node tools/routes.mjs`, `node tools/prove.mjs`, `node tools/sw.mjs`, `npm test`. `node tests/browser.mjs phone` plays the real page; it and the other browser tools borrow Playwright from a neighbouring project folder.
+- `src/acts.js` says where each act starts on its own. `tools/acts.mjs` works it out from a clean run and checks it.
+
+After changing a stage: `node tools/music.mjs <song>` (needs ffmpeg), `node tools/acts.mjs`, `node tools/routes.mjs`, `node tools/prove.mjs`, `node tools/sw.mjs`, `npm test`. `node tests/browser.mjs phone` plays the real page; it and the other browser tools borrow Playwright from a neighbouring project folder.
 
 ## Credits
 

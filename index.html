@@ -16,11 +16,12 @@
   <div id="bar"><i></i><b id="bestmark"></b></div><span id="pct">0%</span><span id="streak" hidden></span>
   <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <div id="marks" hidden><button id="mark" class="pill">Mark</button><button id="unmark" class="pill">Undo mark</button></div>
+  <button id="learn" class="pill" hidden></button>
   <p id="msg" aria-live="polite"></p>
 </div>
 
 <main id="home" class="screen">
-  <header><h1>Tock’s <span>Big Night</span></h1><p>Jump in time with the music. One mistake and it’s back to the top.</p></header>
+  <header><h1>Tock’s <span>Big Night</span></h1><p>Jump in time with the music. One mistake and it’s back to the top, so learn a song act by act.</p></header>
   <section id="card">
     <button id="prev" class="round" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="song"><div id="grade"></div><h2 id="name"></h2><p id="about"></p>
@@ -30,6 +31,7 @@
     <button id="next" class="round" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </section>
   <div id="dots"></div>
+  <section id="acts"><p id="actinfo"></p><div class="acts"></div></section>
   <div class="row"><button id="play" class="big">Play</button><button id="practice" class="big alt">Practice</button></div>
   <nav class="row"><button id="toCast" class="pill">Performers</button><button id="toSet" class="pill">Settings</button><button id="full" class="pill">Full screen</button></nav>
   <div id="turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="2.5"/><path d="M8 3.5h8m-2.500-2L16 3.500l-2.500 2"/></svg><span>Turn your phone sideways to see further</span><button id="turnx" class="pill">Got it</button></div>
@@ -37,7 +39,7 @@
 
 <div id="paused" class="screen sheet" hidden><div class="panel"><h2 id="ptitle">Paused</h2><p id="pinfo"></p><button id="resume" class="big">Resume</button><button id="again" class="big alt">From the start</button><button id="swap" class="pill">Switch to practice</button><div class="row"><button id="pset" class="pill">Settings</button><button id="pfull" class="pill">Full screen</button><button id="quit" class="pill">Song list</button></div></div></div>
 
-<div id="won" class="screen sheet" hidden><div class="panel"><h2 id="wtitle"></h2><p id="winfo"></p><div id="wtime"></div><div id="wroses"></div><p id="wnew"></p><button id="wnext" class="big">Next song</button><div class="row"><button id="wagain" class="pill">Play again</button><button id="whome" class="pill">Song list</button></div></div></div>
+<div id="won" class="screen sheet" hidden><div class="panel"><h2 id="wtitle"></h2><p id="winfo"></p><div id="wtime"></div><div id="wroses"></div><div id="wacts" class="acts"></div><p id="wnew"></p><button id="wnext" class="big">Next song</button><div class="row"><button id="wagain" class="pill">Play again</button><button id="whome" class="pill">Song list</button></div></div></div>
 
 <div id="cast" class="screen sheet" hidden><div class="panel wide"><h2>Performers</h2><p id="castinfo"></p><div id="grid"></div><button class="big back">Done</button></div></div>
 

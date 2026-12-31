@@ -4,7 +4,7 @@
 
 **Open it:** `npm start` in this folder, then http://127.0.0.1:5426/. Nothing to install. Pictures are in `pictures/`.
 
-**In it:** six songs of 84 to 102 seconds, six ways of moving, practice with flags, percentages, 18 roses, 12 performers, sound-delay setting, less flashing, full screen, offline play. Save key: `tocks-big-night-v1`.
+**In it:** six songs of 84 to 102 seconds, six ways of moving, practice with flags, percentages, 18 roses, 37 acts that can be played alone, 13 performers, sound-delay setting, less flashing, full screen, offline play. Save key: `tocks-big-night-v1`.
 
 **Checked**
 - 18 rules tests. The automatic player finishes every song, and again with all three roses. The same presses give the same run at 20, 47, 60, 90 and 144 pictures a second.
@@ -24,6 +24,8 @@
 | Clockwork | 93% | 53% |
 | Broken Strings | 84% | 48% |
 | The Last Encore | 31% | 1% |
+
+**Acts** (added 2026-12-31). The same player, off by about 35 ms, 40 tries at each act alone: 85 to 100% in the first three songs, 55 to 100% in Clockwork, 37 to 100% in Broken Strings, 15 to 100% in The Last Encore, whose hardest two are Small steps and Slide. Older saves light the acts their best take passed.
 
 **Known limits**
 - People are worse than the automatic player: it knows what is coming. Real difficulty is a guess.
